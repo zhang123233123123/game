@@ -1,0 +1,127 @@
+/* 字体设置 */
+.font-cinzel {
+    font-family: 'Cinzel', serif;
+}
+
+.font-serif {
+    font-family: 'Noto Serif SC', serif;
+}
+
+/* Glassmorphism 面板 */
+.glass-panel {
+    background: rgba(20, 20, 25, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+/* 选项按钮样式 */
+.choice-btn {
+    position: relative;
+    padding: 1rem 1.5rem;
+    background: rgba(30, 30, 35, 0.6);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    border-left: 3px solid #8b5cf6;
+    /* purple-500 */
+    color: #e5e7eb;
+    text-align: left;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+}
+
+.choice-btn:hover {
+    background: rgba(139, 92, 246, 0.15);
+    border-left-color: #d8b4fe;
+    /* purple-300 */
+    transform: translateX(4px);
+    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.2);
+}
+
+.choice-btn::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.05), transparent);
+    transform: translateX(-100%);
+    transition: transform 0.5s;
+}
+
+.choice-btn:hover::after {
+    transform: translateX(100%);
+}
+
+/* Avatar upload area */
+.avatar-dropzone {
+    background: rgba(30, 0, 40, 0.35);
+    transition: border-color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+}
+
+.avatar-dropzone:hover {
+    border-color: rgba(236, 72, 153, 0.6);
+    background: rgba(79, 70, 229, 0.25);
+    transform: translateY(-2px);
+}
+
+.avatar-preview {
+    animation: fadeInUp 0.6s ease forwards;
+}
+
+/* Affection meter */
+.affection-bar {
+    width: 100%;
+    height: 10px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.08);
+    overflow: hidden;
+}
+
+.affection-bar-fill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #fb7185, #f472b6, #c084fc);
+    box-shadow: 0 0 12px rgba(236, 72, 153, 0.6);
+    transition: width 0.5s ease, filter 0.5s ease;
+}
+
+.affection-bar-fill.maxed {
+    filter: drop-shadow(0 0 8px rgba(250, 250, 250, 0.6));
+}
+
+#stop-btn:disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+/* 动画 */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 1s ease-out forwards;
+}
+
+/* 打字机光标 */
+.typing-cursor::after {
+    content: '|';
+    animation: blink 1s step-start infinite;
+}
+
+@keyframes blink {
+    50% {
+        opacity: 0;
+    }
+}
