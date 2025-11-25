@@ -21,6 +21,9 @@ const dom = {
     stopBtn: document.getElementById('stop-btn'),
 };
 
+const API_BASE = window.location.hostname === 'localhost'
+    ? 'http://localhost:3000'
+    : 'http://152.42.172.247:3000';
 const AFFECTION_MAX = 100;
 let STORY_DATA = null;
 let typeWriterInterval = null;
@@ -88,7 +91,7 @@ const GameEngine = {
         UI.setProtagonistAvatar(AvatarManager.imageUrl);
 
         try {
-            const response = await fetch('http://localhost:3000/generate-story', { method: 'POST' });
+            const response = await fetch(`${API_BASE}/generate-story`, { method: 'POST' });
             if (!response.ok) throw new Error("Story generation failed");
 
             const storyJson = await response.json();
@@ -347,7 +350,7 @@ const AI = {
         // 简单的缓存机制，避免重复生成相同的 prompt (可选)
         // ...
 
-        const apiUrl = 'http://localhost:3000/generate-image';
+        const apiUrl = `${API_BASE}/generate-image`;
         try {
             const response = await fetch(apiUrl, {
                 method: 'POST',
