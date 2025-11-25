@@ -65,6 +65,24 @@
                 <p id="start-warning" class="text-sm text-red-400 hidden">请先选择一张图片</p>
             </div>
 
+            <div class="mt-8 w-full max-w-lg mx-auto text-left space-y-3">
+                <div>
+                    <p class="text-sm uppercase tracking-[0.3em] text-purple-300/80">填入 Google API Key</p>
+                    <p class="text-xs text-gray-400 mt-1">Key 仅保存在你的浏览器本地，用于直连官方 AI 服务。</p>
+                </div>
+                <div class="flex flex-col gap-3">
+                    <input id="api-key-input" type="text" placeholder="例如：AIza..."
+                        class="w-full rounded-xl bg-black/40 border border-white/10 px-4 py-3 text-purple-100 placeholder:text-gray-500 focus:outline-none focus:border-purple-400" autocomplete="off">
+                    <div class="flex flex-wrap gap-3">
+                        <button id="save-api-key-btn"
+                            class="px-4 py-2 text-xs uppercase tracking-[0.3em] rounded-full border border-purple-400/60 text-purple-200 hover:bg-purple-500/20 transition-all">保存 Key</button>
+                        <button id="clear-api-key-btn"
+                            class="px-4 py-2 text-xs uppercase tracking-[0.3em] rounded-full border border-white/20 text-gray-300 hover:bg-white/10 transition-all">清空 Key</button>
+                    </div>
+                    <p id="api-key-status" class="text-xs text-gray-400 min-h-[1.5em]"></p>
+                </div>
+            </div>
+
             <div class="mt-10">
                 <button id="start-btn"
                     class="group relative px-8 py-4 bg-transparent overflow-hidden rounded-full border border-purple-500/50 hover:border-purple-400 transition-all duration-300">

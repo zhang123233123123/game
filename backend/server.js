@@ -50,6 +50,19 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage });
 
+const getGoogleApiKey = () => {
+  const rawKey = process.env.GOOGLE_API_KEY;
+  return typeof rawKey === 'string' ? rawKey.trim() : '';
+};
+
+const resolveApiKey = (providedKey) => {
+  const normalizedProvided = typeof providedKey === 'string' ? providedKey.trim() : '';
+  if (normalizedProvided) {
+    return normalizedProvided;
+  }
+  return getGoogleApiKey();
+};
+
 const fetchWithProxy = (url, options = {}) => {
   if (!proxyAgent) return fetch(url, options);
   return fetch(url, { ...options, agent: proxyAgent });
@@ -136,7 +149,7 @@ app.delete('/heroes/:id', (req, res) => {
 });
 
 app.post('/generate-story', async (req, res) => {
-  const apiKey = process.env.GOOGLE_API_KEY;
+  const apiKey = resolveApiKey(req.body?.apiKey);
   if (!apiKey || apiKey === 'YOUR_API_KEY_HERE') {
     return res.status(500).json({ error: 'API Key is not configured.' });
   }
@@ -288,7 +301,7 @@ app.post('/generate-story', async (req, res) => {
 
 app.post('/generate-image', async (req, res) => {
   const { prompt } = req.body;
-  const apiKey = process.env.GOOGLE_API_KEY;
+  const apiKey = resolveApiKey(req.body?.apiKey);
 
   if (!apiKey || apiKey === 'YOUR_API_KEY_HERE') {
     return res.status(500).json({ error: 'API Key is not configured on the server.' });

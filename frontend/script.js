@@ -5,6 +5,10 @@ const dom = {
     startBtn: document.getElementById('start-btn'),
     initStatus: document.getElementById('init-status'),
     startWarning: document.getElementById('start-warning'),
+    apiKeyInput: document.getElementById('api-key-input'),
+    saveApiKeyBtn: document.getElementById('save-api-key-btn'),
+    clearApiKeyBtn: document.getElementById('clear-api-key-btn'),
+    apiKeyStatus: document.getElementById('api-key-status'),
     avatarInput: document.getElementById('avatar-input'),
     avatarPreview: document.getElementById('avatar-preview'),
     avatarPreviewWrapper: document.getElementById('avatar-preview-wrapper'),
@@ -49,6 +53,48 @@ const AvatarManager = {
     }
 };
 
+const ApiKeyManager = {
+    storageKey: 'love-internship-google-api-key',
+    value: '',
+    init() {
+        try {
+            const saved = localStorage.getItem(this.storageKey);
+            if (saved) {
+                this.value = saved;
+                if (dom.apiKeyInput) {
+                    dom.apiKeyInput.value = saved;
+                }
+                UI.showApiKeyStatus('已从本地加载 API Key');
+            }
+        } catch (error) {
+            console.error('加载 API Key 失败', error);
+        }
+    },
+    setValue(newValue) {
+        const normalized = (newValue || '').trim();
+        this.value = normalized;
+        if (normalized) {
+            localStorage.setItem(this.storageKey, normalized);
+            if (dom.apiKeyInput) {
+                dom.apiKeyInput.value = normalized;
+            }
+            UI.showApiKeyStatus('API Key 已保存', 'success');
+        } else {
+            localStorage.removeItem(this.storageKey);
+            if (dom.apiKeyInput) {
+                dom.apiKeyInput.value = '';
+            }
+            UI.showApiKeyStatus('API Key 已清空', 'warning');
+        }
+    },
+    getValue() {
+        return this.value;
+    },
+    hasKey() {
+        return Boolean(this.value);
+    }
+};
+
 window.addEventListener('beforeunload', () => {
     if (AvatarManager.objectUrl) {
         URL.revokeObjectURL(AvatarManager.objectUrl);
@@ -65,12 +111,28 @@ const GameEngine = {
                 AvatarManager.setFile(file);
             }
         });
+        dom.saveApiKeyBtn?.addEventListener('click', () => {
+            ApiKeyManager.setValue(dom.apiKeyInput?.value || '');
+        });
+        dom.clearApiKeyBtn?.addEventListener('click', () => {
+            ApiKeyManager.setValue('');
+        });
+        dom.apiKeyInput?.addEventListener('keydown', (event) => {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                ApiKeyManager.setValue(dom.apiKeyInput?.value || '');
+            }
+        });
         dom.stopBtn?.addEventListener('click', () => {
             this.resetGame('SESSION TERMINATED BY USER');
         });
     },
 
     async startNewGame() {
+        if (!ApiKeyManager.hasKey()) {
+            UI.showStartWarning('请输入有效的 Google API Key');
+            return;
+        }
         if (!AvatarManager.hasImage()) {
             UI.showStartWarning('请先上传男主的照片');
             return;
@@ -91,7 +153,11 @@ const GameEngine = {
         UI.setProtagonistAvatar(AvatarManager.imageUrl);
 
         try {
-            const response = await fetch(`${API_BASE}/generate-story`, { method: 'POST' });
+            const response = await fetch(`${API_BASE}/generate-story`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ apiKey: ApiKeyManager.getValue() })
+            });
             if (!response.ok) throw new Error("Story generation failed");
 
             const storyJson = await response.json();
@@ -255,6 +321,19 @@ const UI = {
         }
     },
 
+    showApiKeyStatus(message, tone = 'normal') {
+        if (!dom.apiKeyStatus) return;
+        dom.apiKeyStatus.textContent = message || '';
+        dom.apiKeyStatus.classList.remove('text-green-400', 'text-yellow-300', 'text-red-400');
+        if (tone === 'success') {
+            dom.apiKeyStatus.classList.add('text-green-400');
+        } else if (tone === 'warning') {
+            dom.apiKeyStatus.classList.add('text-yellow-300');
+        } else if (tone === 'error') {
+            dom.apiKeyStatus.classList.add('text-red-400');
+        }
+    },
+
     showLoading(isLoading) {
         if (isLoading) {
             dom.loadingIndicator.classList.remove('hidden');
@@ -355,7 +434,7 @@ const AI = {
             const response = await fetch(apiUrl, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ prompt })
+                body: JSON.stringify({ prompt, apiKey: ApiKeyManager.getValue() })
             });
             if (!response.ok) throw new Error("API Error");
             const result = await response.json();
@@ -367,4 +446,5 @@ const AI = {
     }
 };
 
+ApiKeyManager.init();
 GameEngine.init();
